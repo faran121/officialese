@@ -46,6 +46,12 @@ class ExtractedField {
   /// value as fact.
   bool get isLowConfidence => confidence < lowConfidenceThreshold;
 
+  /// The value parsed as a calendar date (deadlines arrive as ISO 8601
+  /// strings). Null when the value is not a parseable date — e.g. a
+  /// low-confidence "could not be read" placeholder — in which case the UI
+  /// shows the raw text without a countdown.
+  DateTime? get dateValue => DateTime.tryParse(value);
+
   @override
   bool operator ==(Object other) =>
       other is ExtractedField &&

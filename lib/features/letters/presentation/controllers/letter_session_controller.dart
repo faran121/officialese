@@ -1,0 +1,81 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/providers.dart';
+import '../../../settings/presentation/controllers/settings_controller.dart';
+import '../../domain/entities/analyzed_letter.dart';
+import '../../domain/entities/letter_upload.dart';
+import 'letter_session_state.dart';
+
+final letterSessionControllerProvider =
+    NotifierProvider<LetterSessionController, LetterSessionState>(
+      LetterSessionController.new,
+    );
+
+/// Drives the scan -> verdict flow. UI emits intents; all async work is
+/// represented as [AsyncValue] on the state — no BuildContext in here.
+class LetterSessionController extends Notifier<LetterSessionState> {
+  var _nextId = 0;
+
+  @override
+  LetterSessionState build() => const LetterSessionState();
+
+  /// Analyzes a letter in the user's current explanation language and makes
+  /// it the current verdict. Successful analyses join the recent list.
+  Future<void> analyze(LetterUpload upload) => _run(upload);
+
+  /// Re-explains the current letter in [language] without re-uploading.
+  /// Also switches the app-wide explanation language so the choice sticks.
+  Future<void> reExplain(String language) async {
+    final current = state.current?.value;
+    if (current == null) return;
+    await ref
+        .read(settingsControllerProvider.notifier)
+        .setExplanationLanguage(language);
+    await _run(current.upload, replacesId: current.id);
+  }
+
+  /// Retries the last failed or completed analysis.
+  Future<void> retry(LetterUpload upload) => _run(upload);
+
+  /// Opens an already-analyzed letter from the recent list on the verdict
+  /// screen without re-running the engine.
+  void open(AnalyzedLetter letter) {
+    state = state.copyWith(current: AsyncValue.data(letter));
+  }
+
+  Future<void> _run(LetterUpload upload, {String? replacesId}) async {
+    state = state.copyWith(current: const AsyncValue.loading());
+
+    final language = ref.read(
+      settingsControllerProvider.select((s) => s.explanationLanguage),
+    );
+    final result = await ref.read(analyzeLetterProvider)(
+      upload: upload,
+      explanationLanguage: language,
+    );
+
+    result.fold(
+      (failure) {
+        state = state.copyWith(
+          current: AsyncValue.error(failure, StackTrace.current),
+        );
+      },
+      (analysis) {
+        final letter = AnalyzedLetter(
+          id: replacesId ?? 'letter_${_nextId++}',
+          upload: upload,
+          analysis: analysis,
+          analyzedAt: DateTime.now(),
+        );
+        final recent = [
+          letter,
+          ...state.recent.where((existing) => existing.id != letter.id),
+        ];
+        state = LetterSessionState(
+          current: AsyncValue.data(letter),
+          recent: recent,
+        );
+      },
+    );
+  }
+}

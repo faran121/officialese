@@ -11,14 +11,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final prefs = await SharedPreferences.getInstance();
+  final settingsRepository = SharedPreferencesSettingsRepository(prefs);
+  // Loaded before runApp so the first frame routes correctly (onboarding vs
+  // home) with no async flash.
+  final initialSettings = await settingsRepository.load();
 
   // The single place where mock-first provider defaults are overridden to
   // real implementations. Supabase/Firebase/RevenueCat initialization and
   // their overrides land here in later phases, gated on real config.
   final overrides = <Override>[
-    settingsRepositoryProvider.overrideWithValue(
-      SharedPreferencesSettingsRepository(prefs),
-    ),
+    settingsRepositoryProvider.overrideWithValue(settingsRepository),
+    initialSettingsProvider.overrideWithValue(initialSettings),
   ];
 
   runApp(

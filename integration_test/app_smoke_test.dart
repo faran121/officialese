@@ -6,10 +6,12 @@ import 'package:officialese/app/app.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('app launches to home against mock providers', (tester) async {
+  testWidgets('app launches to onboarding against mock providers', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: OfficialeseApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Scan a letter'), findsOneWidget);
+    expect(find.text('Officialese'), findsOneWidget);
   });
 }

@@ -11,6 +11,16 @@ abstract final class AppConstants {
   /// Explanation languages available on the free tier. Pro unlocks the rest.
   static const freeExplanationLanguages = ['en', 'de', 'ur', 'es', 'fr'];
 
+  /// Native display name per supported explanation-language code, shown on
+  /// the language-first onboarding screen and the settings picker.
+  static const explanationLanguageNames = {
+    'en': 'English',
+    'de': 'Deutsch',
+    'ur': 'اردو',
+    'es': 'Español',
+    'fr': 'Français',
+  };
+
   static const defaultExplanationLanguage = 'en';
 
   /// Text scale applied when the large-text accessibility option is on.

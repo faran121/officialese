@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers.dart';
@@ -10,25 +8,14 @@ final settingsControllerProvider =
 
 /// Owns app settings state. Exposes narrow intents only — no BuildContext,
 /// no broad setState escape hatch.
+///
+/// The starting state is the snapshot main.dart loads from persistence
+/// before runApp (plain defaults in tests), so there is no async load here
+/// and therefore no load-vs-intent race: every later change flows through
+/// an intent and is written back to the repository.
 class SettingsController extends Notifier<AppSettings> {
-  var _userModified = false;
-
   @override
-  AppSettings build() {
-    // Async load kicked off from build; state starts at defaults and is
-    // replaced once persistence resolves.
-    unawaited(_load());
-    return const AppSettings();
-  }
-
-  Future<void> _load() async {
-    final loaded = await ref.read(settingsRepositoryProvider).load();
-    // A user intent that ran while the load was in flight wins over the
-    // persisted snapshot — never stomp fresher state with older data.
-    if (!_userModified) {
-      state = loaded;
-    }
-  }
+  AppSettings build() => ref.read(initialSettingsProvider);
 
   Future<void> setExplanationLanguage(String languageCode) =>
       _update(state.copyWith(explanationLanguage: languageCode));
@@ -42,8 +29,17 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setDarkMode(bool? enabled) =>
       _update(state.copyWith(darkMode: () => enabled));
 
+  /// Marks onboarding done, persisting the language chosen on its first
+  /// screen in the same write.
+  Future<void> completeOnboarding({required String explanationLanguage}) =>
+      _update(
+        state.copyWith(
+          explanationLanguage: explanationLanguage,
+          onboardingCompleted: true,
+        ),
+      );
+
   Future<void> _update(AppSettings next) async {
-    _userModified = true;
     state = next;
     await ref.read(settingsRepositoryProvider).save(next);
   }

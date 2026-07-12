@@ -11,6 +11,7 @@ void main() {
     largeText: true,
     highContrast: true,
     darkMode: false,
+    onboardingCompleted: true,
   );
 
   group('InMemorySettingsRepository', () {

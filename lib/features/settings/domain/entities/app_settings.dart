@@ -9,6 +9,7 @@ class AppSettings {
     this.largeText = false,
     this.highContrast = false,
     this.darkMode,
+    this.onboardingCompleted = false,
   });
 
   final String explanationLanguage;
@@ -18,17 +19,21 @@ class AppSettings {
   /// null follows the system brightness; true/false forces dark/light.
   final bool? darkMode;
 
+  final bool onboardingCompleted;
+
   AppSettings copyWith({
     String? explanationLanguage,
     bool? largeText,
     bool? highContrast,
     bool? Function()? darkMode,
+    bool? onboardingCompleted,
   }) {
     return AppSettings(
       explanationLanguage: explanationLanguage ?? this.explanationLanguage,
       largeText: largeText ?? this.largeText,
       highContrast: highContrast ?? this.highContrast,
       darkMode: darkMode != null ? darkMode() : this.darkMode,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     );
   }
 
@@ -38,9 +43,15 @@ class AppSettings {
       other.explanationLanguage == explanationLanguage &&
       other.largeText == largeText &&
       other.highContrast == highContrast &&
-      other.darkMode == darkMode;
+      other.darkMode == darkMode &&
+      other.onboardingCompleted == onboardingCompleted;
 
   @override
-  int get hashCode =>
-      Object.hash(explanationLanguage, largeText, highContrast, darkMode);
+  int get hashCode => Object.hash(
+    explanationLanguage,
+    largeText,
+    highContrast,
+    darkMode,
+    onboardingCompleted,
+  );
 }
