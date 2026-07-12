@@ -70,6 +70,28 @@ class CaseController extends Notifier<CaseState> {
     state = state.copyWith(suggestions: _without(suggestion));
   }
 
+  /// Removes every link and suggestion touching [letterId] — used when that
+  /// letter is deleted, so nothing dangling points at it any more.
+  Future<void> deleteLinksInvolving(String letterId) async {
+    await ref.read(caseLinkRepositoryProvider).deleteInvolving(letterId);
+    state = state.copyWith(
+      links: state.links.where((l) => !l.involves(letterId)).toList(),
+      suggestions: state.suggestions
+          .where(
+            (s) => s.newLetterId != letterId && s.existingLetterId != letterId,
+          )
+          .toList(),
+    );
+  }
+
+  /// Wipes every confirmed link and pending suggestion — the case-link half
+  /// of "delete all my data".
+  Future<void> deleteAllLinks() async {
+    await ref.read(caseLinkRepositoryProvider).deleteAll();
+    _dismissed.clear();
+    state = state.copyWith(links: const [], suggestions: const []);
+  }
+
   List<CaseLinkSuggestion> suggestionsFor(String letterId) => state.suggestions
       .where((s) => s.newLetterId == letterId || s.existingLetterId == letterId)
       .toList();

@@ -6,11 +6,12 @@ import '../../../../app/providers.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../letters/presentation/controllers/letter_session_controller.dart';
 import '../controllers/settings_controller.dart';
 
 /// Explanation language, subscription/upgrade, accessibility options (large
-/// text, high contrast, dark mode), and notification preferences. Data
-/// deletion lives in its own section, added in the hardening pass.
+/// text, high contrast, dark mode), notification preferences, and — at the
+/// bottom — the irreversible "delete all my data" action.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -137,8 +138,52 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.remindersEnabled,
             onChanged: controller.setRemindersEnabled,
           ),
+          const Divider(),
+          ListTile(
+            leading: Icon(
+              Icons.delete_forever_outlined,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            title: Text(
+              'Delete all my data',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            subtitle: const Text(
+              'Erases every scanned letter, reminder, and case link on '
+              'this device',
+            ),
+            onTap: () => _confirmDeleteAll(context, ref),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete all your data?'),
+        content: const Text(
+          'This permanently erases every scanned letter, reminder, and '
+          'case link stored on this device. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete everything'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref
+          .read(letterSessionControllerProvider.notifier)
+          .deleteAllLetters();
+    }
   }
 }

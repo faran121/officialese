@@ -19,6 +19,9 @@ class InMemoryReminderRepository implements ReminderRepository {
 
   @override
   Future<void> delete(String reminderId) async => _reminders.remove(reminderId);
+
+  @override
+  Future<void> deleteAll() async => _reminders.clear();
 }
 
 /// SharedPreferences-backed implementation, overridden in at app startup.
@@ -58,6 +61,9 @@ class SharedPreferencesReminderRepository implements ReminderRepository {
     final all = await loadAll();
     await _write(all.where((r) => r.id != reminderId).toList());
   }
+
+  @override
+  Future<void> deleteAll() async => _prefs.remove(_key);
 
   Future<void> _write(List<Reminder> reminders) async {
     await _prefs.setString(

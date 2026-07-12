@@ -5,9 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:officialese/app/app.dart';
 import 'package:officialese/app/providers.dart';
 import 'package:officialese/app/router.dart';
+import 'package:officialese/features/reminders/presentation/controllers/reminders_controller.dart';
 import 'package:officialese/features/settings/domain/entities/app_settings.dart';
 import 'package:officialese/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:officialese/services/billing/billing_service.dart';
+import 'package:officialese/services/notifications/notification_service.dart';
+
+import '../../../letters/presentation/fixtures.dart';
 
 Future<ProviderContainer> _pumpOnSettings(
   WidgetTester tester, {
@@ -128,5 +132,43 @@ void main() {
       );
       expect(tile.enabled, isFalse);
     });
+
+    testWidgets(
+      'delete all my data asks for confirmation, then wipes reminders',
+      (tester) async {
+        final notifications = MockNotificationService();
+        final container = await _pumpOnSettings(
+          tester,
+          overrides: [
+            notificationServiceProvider.overrideWithValue(notifications),
+          ],
+        );
+        await container.read(remindersControllerProvider.future);
+        await container
+            .read(remindersControllerProvider.notifier)
+            .scheduleForLetter(
+              analyzedLetterFixture(
+                analysisFixture(fields: [deadlineFixture()]),
+              ),
+            );
+
+        await tester.scrollUntilVisible(find.text('Delete all my data'), 200);
+        await tester.tap(find.text('Delete all my data'));
+        await tester.pumpAndSettle();
+        expect(find.text('Delete all your data?'), findsOneWidget);
+
+        // Dismissing keeps the reminder.
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(container.read(remindersControllerProvider).value, hasLength(1));
+
+        await tester.tap(find.text('Delete all my data'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete everything'));
+        await tester.pumpAndSettle();
+
+        expect(container.read(remindersControllerProvider).value, isEmpty);
+      },
+    );
   });
 }

@@ -12,6 +12,10 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.44.4"
+  # Actual coverage is ~89% as of the hardening pass; 85% leaves a small
+  # margin without letting coverage silently regress. Raise as coverage
+  # improves — never lower this just to make a failing build pass.
+  MIN_COVERAGE_PERCENT: 85
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -34,6 +38,9 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate GitHub Actions workflows
+        uses: raven-actions/actionlint@v2
 
   # ---------------------------------------------------------------------------
   # Codegen — pub get + build_runner run ONCE; output shared via artifact
@@ -119,6 +126,12 @@ jobs:
       - name: Analyze
         run: flutter analyze --fatal-warnings --fatal-infos
 
+      - name: Scan dependencies for known vulnerabilities
+        uses: google/osv-scanner-action/osv-scanner-action@v2
+        with:
+          scan-args: |-
+            --lockfile=pubspec.lock
+
   # ---------------------------------------------------------------------------
   # Test — coverage only on main (parallel with lint)
   # ---------------------------------------------------------------------------
@@ -160,6 +173,20 @@ jobs:
           else
             flutter test
           fi
+
+      - name: Enforce minimum coverage threshold
+        if: github.ref == 'refs/heads/main'
+        run: |
+          awk -F: '/^LF:/ { lf += $2 } /^LH:/ { lh += $2 }
+            END {
+              pct = (lf > 0) ? (lh / lf) * 100 : 0
+              printf "Line coverage: %d/%d (%.1f%%)\n", lh, lf, pct
+              if (pct < ${{ env.MIN_COVERAGE_PERCENT }}) {
+                printf "FAIL: coverage %.1f%% is below the required %d%%\n", \
+                  pct, ${{ env.MIN_COVERAGE_PERCENT }}
+                exit 1
+              }
+            }' coverage/lcov.info
 
       - name: Upload coverage
         if: github.ref == 'refs/heads/main'
@@ -214,6 +241,9 @@ jobs:
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
 
+      - name: Android lint
+        run: ./android/gradlew -p android :app:lintRelease
+
       - uses: actions/upload-artifact@v6
         with:
           name: officialese-debug-apk
@@ -259,3 +289,18 @@ jobs:
           flutter build ios --debug --no-codesign \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: SwiftLint
+        run: |
+          brew list swiftlint &>/dev/null || brew install swiftlint
+          swiftlint lint --strict ios/Runner ios/RunnerTests
+
+      - name: xcodebuild analyze
+        run: |
+          set -o pipefail
+          xcodebuild analyze \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO

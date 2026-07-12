@@ -164,6 +164,84 @@ void main() {
         expect(notifications.cancelledIds, [reminder.id.hashCode]);
       },
     );
+
+    test(
+      'deleteForLetter removes only that letter\'s reminder and cancels it',
+      () async {
+        final (container, notifications) = makeContainer();
+        await container.read(remindersControllerProvider.future);
+        final controller = container.read(remindersControllerProvider.notifier);
+        final kept = analyzedLetterFixture(
+          analysisFixture(fields: [deadlineFixture()]),
+          id: 'letter_kept',
+        );
+        final removed = analyzedLetterFixture(
+          analysisFixture(fields: [deadlineFixture()]),
+          id: 'letter_removed',
+        );
+        await controller.scheduleForLetter(kept);
+        await controller.scheduleForLetter(removed);
+
+        await controller.deleteForLetter('letter_removed');
+
+        final remaining = container.read(remindersControllerProvider).value!;
+        expect(remaining, hasLength(1));
+        expect(remaining.single.letterId, 'letter_kept');
+        expect(
+          notifications.cancelledIds,
+          contains('reminder_letter_removed'.hashCode),
+        );
+        expect(
+          await container.read(reminderRepositoryProvider).loadAll(),
+          hasLength(1),
+        );
+      },
+    );
+
+    test(
+      'deleteForLetter is a no-op when there is no matching reminder',
+      () async {
+        final (container, notifications) = makeContainer();
+        await container.read(remindersControllerProvider.future);
+
+        await container
+            .read(remindersControllerProvider.notifier)
+            .deleteForLetter('does_not_exist');
+
+        expect(container.read(remindersControllerProvider).value, isEmpty);
+        expect(notifications.cancelledIds, isEmpty);
+      },
+    );
+
+    test(
+      'deleteAll clears every reminder and cancels every notification',
+      () async {
+        final (container, notifications) = makeContainer();
+        await container.read(remindersControllerProvider.future);
+        final controller = container.read(remindersControllerProvider.notifier);
+        await controller.scheduleForLetter(
+          analyzedLetterFixture(
+            analysisFixture(fields: [deadlineFixture()]),
+            id: 'letter_a',
+          ),
+        );
+        await controller.scheduleForLetter(
+          analyzedLetterFixture(
+            analysisFixture(fields: [deadlineFixture()]),
+            id: 'letter_b',
+          ),
+        );
+
+        await controller.deleteAll();
+
+        expect(container.read(remindersControllerProvider).value, isEmpty);
+        expect(notifications.cancelledIds, hasLength(2));
+        expect(
+          await container.read(reminderRepositoryProvider).loadAll(),
+          isEmpty,
+        );
+      },
+    );
   });
 
   test('a successful analysis auto-schedules its deadline reminder', () async {

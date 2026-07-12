@@ -17,6 +17,14 @@ class InMemoryCaseLinkRepository implements CaseLinkRepository {
     if (_links.any((existing) => existing.sameEndpointsAs(link))) return;
     _links.add(link);
   }
+
+  @override
+  Future<void> deleteInvolving(String documentId) async {
+    _links.removeWhere((link) => link.involves(documentId));
+  }
+
+  @override
+  Future<void> deleteAll() async => _links.clear();
 }
 
 /// SharedPreferences-backed implementation, overridden in at app startup.
@@ -44,11 +52,22 @@ class SharedPreferencesCaseLinkRepository implements CaseLinkRepository {
   Future<void> save(CaseLink link) async {
     final all = await loadAll();
     if (all.any((existing) => existing.sameEndpointsAs(link))) return;
+    await _write([...all, link]);
+  }
+
+  @override
+  Future<void> deleteInvolving(String documentId) async {
+    final all = await loadAll();
+    await _write(all.where((link) => !link.involves(documentId)).toList());
+  }
+
+  @override
+  Future<void> deleteAll() async => _prefs.remove(_key);
+
+  Future<void> _write(List<CaseLink> links) async {
     await _prefs.setString(
       _key,
-      jsonEncode([
-        for (final l in [...all, link]) _toJson(l),
-      ]),
+      jsonEncode([for (final l in links) _toJson(l)]),
     );
   }
 

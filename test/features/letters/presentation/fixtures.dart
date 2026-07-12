@@ -54,9 +54,12 @@ ExtractedField deadlineFixture({
   );
 }
 
-AnalyzedLetter analyzedLetterFixture(LetterAnalysis analysis) {
+AnalyzedLetter analyzedLetterFixture(
+  LetterAnalysis analysis, {
+  String id = 'fixture_letter',
+}) {
   return AnalyzedLetter(
-    id: 'fixture_letter',
+    id: id,
     upload: const LetterUpload(id: 'seed_id', source: LetterSource.fileUpload),
     analysis: analysis,
     analyzedAt: DateTime.now(),

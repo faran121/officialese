@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/providers.dart';
 import '../../../cases/presentation/controllers/case_controller.dart';
 import '../../../reminders/presentation/controllers/reminders_controller.dart';
+import '../../../replies/presentation/controllers/reply_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../domain/entities/analyzed_letter.dart';
 import '../../domain/entities/letter_upload.dart';
@@ -106,5 +107,41 @@ class LetterSessionController extends Notifier<LetterSessionState> {
             .suggestForLetter(newLetter: letter, existingLetters: priorLetters);
       },
     );
+  }
+
+  /// Permanently deletes [letterId] from this session and cascades to every
+  /// derived record: its reminder, any case links referencing it, and its
+  /// reply draft (if that's what's currently held). Letters themselves only
+  /// ever live in this session's memory, so removing it from [recent] (and
+  /// clearing [current] if it matches) is the whole story for the letter
+  /// itself — the cascades handle everything persisted elsewhere.
+  Future<void> deleteLetter(String letterId) async {
+    final currentLetter = state.current?.value;
+    state = LetterSessionState(
+      current: currentLetter?.id == letterId ? null : state.current,
+      recent: state.recent.where((l) => l.id != letterId).toList(),
+    );
+
+    await ref
+        .read(remindersControllerProvider.notifier)
+        .deleteForLetter(letterId);
+    await ref
+        .read(caseControllerProvider.notifier)
+        .deleteLinksInvolving(letterId);
+
+    final draft = ref.read(replyControllerProvider)?.value;
+    if (draft?.letterId == letterId) {
+      ref.read(replyControllerProvider.notifier).clear();
+    }
+  }
+
+  /// Wipes every letter from this session and every derived record —
+  /// reminders, case links, and any in-progress reply draft. Used by
+  /// "delete all my data".
+  Future<void> deleteAllLetters() async {
+    state = const LetterSessionState();
+    await ref.read(remindersControllerProvider.notifier).deleteAll();
+    await ref.read(caseControllerProvider.notifier).deleteAllLinks();
+    ref.read(replyControllerProvider.notifier).clear();
   }
 }

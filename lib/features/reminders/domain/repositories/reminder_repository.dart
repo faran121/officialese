@@ -6,4 +6,7 @@ abstract interface class ReminderRepository {
   Future<List<Reminder>> loadAll();
   Future<void> save(Reminder reminder);
   Future<void> delete(String reminderId);
+
+  /// Removes every stored reminder — used by "delete all my data".
+  Future<void> deleteAll();
 }

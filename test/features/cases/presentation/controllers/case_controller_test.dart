@@ -123,6 +123,60 @@ void main() {
         contains('case_link_confirmed'),
       );
     });
+
+    test(
+      'deleteLinksInvolving removes only links and suggestions touching that letter',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final controller = container.read(caseControllerProvider.notifier);
+
+        controller.suggestForLetter(
+          newLetter: _letter('b'),
+          existingLetters: [_letter('a')],
+        );
+        await controller.confirm(controller.suggestionsFor('b').single);
+        controller.suggestForLetter(
+          newLetter: _letter('d'),
+          existingLetters: [_letter('c')],
+        );
+
+        await controller.deleteLinksInvolving('b');
+
+        expect(container.read(caseControllerProvider).links, isEmpty);
+        expect(controller.suggestionsFor('d'), hasLength(1));
+        expect(
+          await container.read(caseLinkRepositoryProvider).loadAll(),
+          isEmpty,
+        );
+      },
+    );
+
+    test('deleteAllLinks wipes every link and suggestion', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final controller = container.read(caseControllerProvider.notifier);
+
+      controller.suggestForLetter(
+        newLetter: _letter('b'),
+        existingLetters: [_letter('a')],
+      );
+      await controller.confirm(controller.suggestionsFor('b').single);
+      controller.suggestForLetter(
+        newLetter: _letter('d'),
+        existingLetters: [_letter('c')],
+      );
+
+      await controller.deleteAllLinks();
+
+      final state = container.read(caseControllerProvider);
+      expect(state.links, isEmpty);
+      expect(state.suggestions, isEmpty);
+      expect(
+        await container.read(caseLinkRepositoryProvider).loadAll(),
+        isEmpty,
+      );
+    });
   });
 
   test(

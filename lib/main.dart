@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'app/providers.dart';
 import 'core/constants/service_config.dart';
+import 'core/network/network_info.dart';
 import 'features/billing/data/repositories/scan_usage_repository_impl.dart';
 import 'features/cases/data/repositories/case_link_repository_impl.dart';
 import 'features/reminders/data/repositories/reminder_repository_impl.dart';
@@ -56,6 +58,9 @@ Future<void> main() async {
     ),
     scanUsageRepositoryProvider.overrideWithValue(
       SharedPreferencesScanUsageRepository(prefs),
+    ),
+    networkInfoProvider.overrideWithValue(
+      ConnectivityNetworkInfo(Connectivity()),
     ),
   ];
 

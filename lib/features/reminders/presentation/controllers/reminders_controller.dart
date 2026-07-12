@@ -89,6 +89,34 @@ class RemindersController extends AsyncNotifier<List<Reminder>> {
     ]);
   }
 
+  /// Permanently removes the reminder for [letterId] (if any) and cancels
+  /// its notification — used when the user deletes that letter. Unlike
+  /// [cancel], this truly erases the record rather than marking it
+  /// cancelled, since the letter it refers to is gone too.
+  Future<void> deleteForLetter(String letterId) async {
+    final existing = state.value ?? const [];
+    final reminder = existing.where((r) => r.letterId == letterId).firstOrNull;
+    if (reminder == null) return;
+
+    await ref.read(reminderRepositoryProvider).delete(reminder.id);
+    await ref.read(notificationServiceProvider).cancel(reminder.id.hashCode);
+
+    state = AsyncValue.data(
+      existing.where((r) => r.id != reminder.id).toList(),
+    );
+  }
+
+  /// Permanently removes every reminder and cancels every pending
+  /// notification — the reminders half of "delete all my data".
+  Future<void> deleteAll() async {
+    final existing = state.value ?? const [];
+    for (final reminder in existing) {
+      await ref.read(notificationServiceProvider).cancel(reminder.id.hashCode);
+    }
+    await ref.read(reminderRepositoryProvider).deleteAll();
+    state = const AsyncValue.data([]);
+  }
+
   String _formatDate(DateTime date) =>
       '${date.year}-${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';

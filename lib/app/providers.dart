@@ -49,6 +49,14 @@ final networkInfoProvider = Provider<NetworkInfo>(
   (ref) => const AlwaysOnlineNetworkInfo(),
 );
 
+/// Whether the device currently has network connectivity. Used only to
+/// inform the user and gate features that genuinely need a live backend;
+/// viewing already-scanned letters, reminders, and the case timeline all
+/// work fully offline since that data is stored locally.
+final isOnlineProvider = StreamProvider<bool>(
+  (ref) => ref.watch(networkInfoProvider).onConnectivityChanged,
+);
+
 /// Supplies the signed-in user's access token to the Dio auth interceptor.
 /// Defaults to signed-out; overridden in main.dart once Supabase auth exists.
 final accessTokenProvider = Provider<AccessTokenProvider>(
