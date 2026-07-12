@@ -1,0 +1,17 @@
+{
+  "id": "utility_disconnection_es",
+  "original_language": "es",
+  "letter_text": "Compañía Eléctrica Ejemplo\nContrato: CE-7712 [parcialmente ilegible]\nReferencia: AV-2026-6642\n\nAVISO DE CORTE DE SUMINISTRO\n\nEstimado cliente,\n\nLe informamos de que su factura de 148,30 EUR, con vencimiento el 15 de junio de 2026, sigue pendiente de pago.\n\nSi no recibimos el pago antes del 25 de julio de 2026, procederemos a la suspensión del suministro eléctrico en su domicilio. La reconexión conllevará gastos adicionales.\n\nSi ya ha realizado el pago, ignore este aviso.\n\nCompañía Eléctrica Ejemplo",
+  "expected": {
+    "category": "other",
+    "urgency_tier": "urgent",
+    "issuing_body": "Compañía Eléctrica Ejemplo",
+    "reference_number": "AV-2026-6642",
+    "deadline": "2026-07-25",
+    "deadline_snippet": "Si no recibimos el pago antes del 25 de julio de 2026",
+    "amount": "148,30 EUR",
+    "amount_snippet": "su factura de 148,30 EUR",
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

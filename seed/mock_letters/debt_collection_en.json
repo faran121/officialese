@@ -1,0 +1,17 @@
+{
+  "id": "debt_collection_en",
+  "original_language": "en",
+  "letter_text": "Northgate Recovery Services Ltd\nOur Reference: NRS-40233-D\n\nFORMAL DEMAND FOR PAYMENT\n\nDear Sir/Madam,\n\nWe have been instructed by Example Telecom Ltd to recover an outstanding balance of 486.20 GBP relating to account 7741-2231.\n\nPayment in full must reach us by 24 July 2026. If payment or a payment arrangement is not made by this date, we are instructed to consider further action, which may include court proceedings and could add legal costs to the amount owed.\n\nIf you dispute this debt, contact us immediately in writing.\n\nNorthgate Recovery Services Ltd",
+  "expected": {
+    "category": "debt_collection",
+    "urgency_tier": "urgent",
+    "issuing_body": "Northgate Recovery Services Ltd",
+    "reference_number": "NRS-40233-D",
+    "deadline": "2026-07-24",
+    "deadline_snippet": "Payment in full must reach us by 24 July 2026",
+    "amount": "486.20 GBP",
+    "amount_snippet": "an outstanding balance of 486.20 GBP",
+    "professional_consultation_recommended": true,
+    "low_confidence_expected": false
+  }
+}

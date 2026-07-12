@@ -1,0 +1,17 @@
+{
+  "id": "school_schedule_change_en",
+  "original_language": "en",
+  "letter_text": "Riverside Primary School\n\nDear Parents and Carers,\n\nPlease note that from the start of the autumn term, the school day will begin at 8:45 instead of 9:00. Gates will open from 8:30. After-school club times are unchanged.\n\nNo action is needed — this letter is for your information.\n\nKind regards,\nThe School Office",
+  "expected": {
+    "category": "school",
+    "urgency_tier": "routine",
+    "issuing_body": "Riverside Primary School",
+    "reference_number": null,
+    "deadline": null,
+    "deadline_snippet": null,
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

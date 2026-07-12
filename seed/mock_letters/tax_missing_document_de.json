@@ -1,0 +1,17 @@
+{
+  "id": "tax_missing_document_de",
+  "original_language": "de",
+  "letter_text": "Finanzamt Musterstadt\nSteuernummer: 123/456/78901\n\nSehr geehrte Frau Beispiel,\n\nbei der Bearbeitung Ihrer Einkommensteuererklärung für das Jahr 2025 haben wir festgestellt, dass der Nachweis über die geltend gemachten Fortbildungskosten in Höhe von 840,00 EUR fehlt.\n\nWir bitten Sie, den entsprechenden Beleg bis zum 15.08.2026 nachzureichen. Sollte der Nachweis nicht fristgerecht eingehen, können die Aufwendungen nicht berücksichtigt werden und die Steuer wird ohne diesen Abzug festgesetzt.\n\nMit freundlichen Grüßen\nIhr Finanzamt Musterstadt",
+  "expected": {
+    "category": "tax",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Finanzamt Musterstadt",
+    "reference_number": "123/456/78901",
+    "deadline": "2026-08-15",
+    "deadline_snippet": "den entsprechenden Beleg bis zum 15.08.2026 nachzureichen",
+    "amount": "840,00 EUR",
+    "amount_snippet": "Fortbildungskosten in Höhe von 840,00 EUR",
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

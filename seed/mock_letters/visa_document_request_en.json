@@ -1,0 +1,17 @@
+{
+  "id": "visa_document_request_en",
+  "original_language": "en",
+  "letter_text": "Directorate of Immigration\nCase Reference: IMM-2026-77120\n\nDear Applicant,\n\nRegarding your application for extension of your residence permit, the following documents are still required to continue processing:\n\n1. Proof of continuous health insurance coverage for the period January 2025 to present.\n2. Employer confirmation of current employment, dated within the last 30 days.\n\nThese documents must be received by this office no later than 31 July 2026. If they are not received by this date, a decision may be made on your application based on the information currently available, which may result in refusal.\n\nYour current permit remains valid while your application is under consideration.\n\nDirectorate of Immigration",
+  "expected": {
+    "category": "visa_immigration",
+    "urgency_tier": "urgent",
+    "issuing_body": "Directorate of Immigration",
+    "reference_number": "IMM-2026-77120",
+    "deadline": "2026-07-31",
+    "deadline_snippet": "must be received by this office no later than 31 July 2026",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": true,
+    "low_confidence_expected": false
+  }
+}

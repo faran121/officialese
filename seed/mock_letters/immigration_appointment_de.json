@@ -1,0 +1,17 @@
+{
+  "id": "immigration_appointment_de",
+  "original_language": "de",
+  "letter_text": "Ausländerbehörde Musterstadt\nAktenzeichen: AZ-556/2026\n\nSehr geehrter Herr Beispiel,\n\nzur Verlängerung Ihres Aufenthaltstitels ist Ihr persönliches Erscheinen erforderlich. Wir haben für Sie folgenden Termin reserviert:\n\nDienstag, 04.08.2026, 09:30 Uhr, Zimmer 214.\n\nBitte bringen Sie Ihren Reisepass, ein aktuelles biometrisches Passfoto und den Nachweis über Ihren Lebensunterhalt mit. Sollten Sie den Termin nicht wahrnehmen können, bitten wir um rechtzeitige Absage und Vereinbarung eines Ersatztermins.\n\nAusländerbehörde Musterstadt",
+  "expected": {
+    "category": "visa_immigration",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Ausländerbehörde Musterstadt",
+    "reference_number": "AZ-556/2026",
+    "deadline": "2026-08-04",
+    "deadline_snippet": "Dienstag, 04.08.2026, 09:30 Uhr, Zimmer 214",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": true,
+    "low_confidence_expected": false
+  }
+}

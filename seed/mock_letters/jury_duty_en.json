@@ -1,0 +1,17 @@
+{
+  "id": "jury_duty_en",
+  "original_language": "en",
+  "letter_text": "Judicial Administration Office\nJuror Number: J-2026-88213\n\nDear Citizen,\n\nYou have been selected for jury service beginning Monday 5 October 2026 at the Central Courthouse. Please confirm your availability, or request a deferral with reasons, within 14 days of receiving this summons — no later than 27 July 2026.\n\nJury service is a legal duty. Failure to respond may result in a fine.\n\nJudicial Administration Office",
+  "expected": {
+    "category": "legal_court",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Judicial Administration Office",
+    "reference_number": "J-2026-88213",
+    "deadline": "2026-07-27",
+    "deadline_snippet": "no later than 27 July 2026",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

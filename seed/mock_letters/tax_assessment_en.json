@@ -1,0 +1,17 @@
+{
+  "id": "tax_assessment_en",
+  "original_language": "en",
+  "letter_text": "National Revenue Service\nTaxpayer ID: 98-4471-220\n\nDear Taxpayer,\n\nThis notice confirms that your income tax return for the tax year 2025 has been processed. Your assessment is complete and no additional tax is due. No action is required from you.\n\nPlease retain this notice for your records.\n\nYours faithfully,\nNational Revenue Service",
+  "expected": {
+    "category": "tax",
+    "urgency_tier": "routine",
+    "issuing_body": "National Revenue Service",
+    "reference_number": "98-4471-220",
+    "deadline": null,
+    "deadline_snippet": null,
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

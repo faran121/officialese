@@ -1,0 +1,17 @@
+{
+  "id": "traffic_fine_en",
+  "original_language": "en",
+  "letter_text": "City Transport Authority\nPenalty Charge Notice No. PCN-2026-118234\n\nDear Vehicle Keeper,\n\nOn 28 June 2026 at 14:32, vehicle registration AB12 CDE was recorded exceeding the speed limit on Elm Road (38 mph in a 30 mph zone).\n\nA penalty charge of 90.00 GBP is now payable. Payment must be received by 26 July 2026. If you pay within 14 days of the date of this notice, the amount is reduced to 45.00 GBP.\n\nIf you believe this notice was issued in error, you may make representations in writing within 28 days.\n\nIf the charge is not paid by the due date, it may increase by 50% and be registered as a debt.\n\nCity Transport Authority",
+  "expected": {
+    "category": "fine",
+    "urgency_tier": "action_needed",
+    "issuing_body": "City Transport Authority",
+    "reference_number": "PCN-2026-118234",
+    "deadline": "2026-07-26",
+    "deadline_snippet": "Payment must be received by 26 July 2026",
+    "amount": "90.00 GBP",
+    "amount_snippet": "A penalty charge of 90.00 GBP is now payable",
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

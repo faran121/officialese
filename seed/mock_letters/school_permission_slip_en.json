@@ -1,0 +1,17 @@
+{
+  "id": "school_permission_slip_en",
+  "original_language": "en",
+  "letter_text": "Riverside Primary School\n\nDear Parents and Carers,\n\nYear 4 will visit the Natural History Museum on Friday 18 September 2026. The cost of the trip is 12.00 GBP per child.\n\nPlease return the signed consent slip below, together with payment, by Monday 7 September 2026. Children without a signed consent form will unfortunately not be able to take part.\n\nKind regards,\nYear 4 Team",
+  "expected": {
+    "category": "school",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Riverside Primary School",
+    "reference_number": null,
+    "deadline": "2026-09-07",
+    "deadline_snippet": "by Monday 7 September 2026",
+    "amount": "12.00 GBP",
+    "amount_snippet": "The cost of the trip is 12.00 GBP per child",
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

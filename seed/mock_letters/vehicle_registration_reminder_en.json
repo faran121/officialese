@@ -1,0 +1,17 @@
+{
+  "id": "vehicle_registration_reminder_en",
+  "original_language": "en",
+  "letter_text": "Vehicle Registration Authority\nRegistration: AB12 CDE\n\nDear Vehicle Keeper,\n\nThe registration for your vehicle expires on 31 August 2026. To keep the vehicle on the road legally, renew before this date. The renewal fee is 62.00 GBP.\n\nYou can renew online, by phone, or at any service counter. Driving an unregistered vehicle may result in a fine.\n\nVehicle Registration Authority",
+  "expected": {
+    "category": "other",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Vehicle Registration Authority",
+    "reference_number": null,
+    "deadline": "2026-08-31",
+    "deadline_snippet": "The registration for your vehicle expires on 31 August 2026",
+    "amount": "62.00 GBP",
+    "amount_snippet": "The renewal fee is 62.00 GBP",
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

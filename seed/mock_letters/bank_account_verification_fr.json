@@ -1,0 +1,17 @@
+{
+  "id": "bank_account_verification_fr",
+  "original_language": "fr",
+  "letter_text": "Banque Exemple S.A.\nRéférence client : CL-2026-88410\n\nMadame, Monsieur,\n\nDans le cadre de nos obligations réglementaires de vigilance (KYC), nous devons mettre à jour les informations de votre dossier client.\n\nNous vous prions de bien vouloir nous transmettre une copie d'une pièce d'identité en cours de validité ainsi qu'un justificatif de domicile de moins de trois mois, avant le 20 août 2026.\n\nÀ défaut de réception de ces documents dans le délai indiqué, nous pourrions être contraints de restreindre temporairement certaines opérations sur votre compte.\n\nBanque Exemple S.A.",
+  "expected": {
+    "category": "bank",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Banque Exemple S.A.",
+    "reference_number": "CL-2026-88410",
+    "deadline": "2026-08-20",
+    "deadline_snippet": "avant le 20 août 2026",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

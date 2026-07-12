@@ -1,0 +1,17 @@
+{
+  "id": "insurance_renewal_en",
+  "original_language": "en",
+  "letter_text": "Example Insurance Group\nPolicy Number: HI-2026-55321\n\nDear Policyholder,\n\nYour home insurance policy is due for renewal on 1 September 2026. Unless you tell us otherwise, your policy will renew automatically and your new annual premium of 289.00 GBP will be collected from your usual payment method.\n\nYour cover and terms remain unchanged. No action is needed if you are happy to continue.\n\nExample Insurance Group",
+  "expected": {
+    "category": "insurance",
+    "urgency_tier": "routine",
+    "issuing_body": "Example Insurance Group",
+    "reference_number": "HI-2026-55321",
+    "deadline": null,
+    "deadline_snippet": null,
+    "amount": "289.00 GBP",
+    "amount_snippet": "new annual premium of 289.00 GBP",
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

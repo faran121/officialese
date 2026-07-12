@@ -1,0 +1,17 @@
+{
+  "id": "court_summons_en",
+  "original_language": "en",
+  "letter_text": "County Court of Exampleshire\nClaim No. EC-2026-04471\n\nSUMMONS TO ATTEND HEARING\n\nTo: Mr A. Example\n\nYou are required to attend a hearing of the above claim, in which you are named as defendant, at the County Court of Exampleshire on 15 September 2026 at 10:00 (Courtroom 3).\n\nIf you do not attend, the court may decide the claim in your absence and enter judgment against you.\n\nYou may wish to seek legal advice about this claim. If you intend to defend the claim, you must file your defence with the court by 10 August 2026.\n\nOffice of the Court Clerk",
+  "expected": {
+    "category": "legal_court",
+    "urgency_tier": "urgent",
+    "issuing_body": "County Court of Exampleshire",
+    "reference_number": "EC-2026-04471",
+    "deadline": "2026-08-10",
+    "deadline_snippet": "you must file your defence with the court by 10 August 2026",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": true,
+    "low_confidence_expected": false
+  }
+}

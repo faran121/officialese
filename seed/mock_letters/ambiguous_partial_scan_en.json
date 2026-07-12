@@ -1,0 +1,17 @@
+{
+  "id": "ambiguous_partial_scan_en",
+  "original_language": "en",
+  "letter_text": "[top of page cut off in photo]\n...partment of Licensing\nRef: DL-2026-[smudged]\n\n...your licence renewal application cannot be completed because the enclosed medical self-declaration form was unsigned.\n\nPlease sign and return the form by [digits partially obscured: 2_ August 2026] using the prepaid envelope. If we do not receive the signed form, your renewal may be delayed and your current licence may expire before a new one is issued.\n\n[bottom edge blurred]",
+  "expected": {
+    "category": "other",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Department of Licensing (partially legible)",
+    "reference_number": null,
+    "deadline": null,
+    "deadline_snippet": "by [digits partially obscured: 2_ August 2026]",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": true
+  }
+}

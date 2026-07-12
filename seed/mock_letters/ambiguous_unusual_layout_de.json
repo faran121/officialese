@@ -1,0 +1,17 @@
+{
+  "id": "ambiguous_unusual_layout_de",
+  "original_language": "de",
+  "letter_text": "STADT [unleserlich]  |  Amt f. ...ordnung  |  Blatt 2 von 2\n\n| Vorgang     | Hinweis                       |\n| Grünanlagen | Satzungsänderung §14 Abs. 2   |\n| Lärmschutz  | Ruhezeiten unverändert        |\n\nDie Änderungen treten mit Bekanntmachung in Kraft. Diese Mitteilung dient der Information der Anwohnerinnen und Anwohner. Es ist keine Rückmeldung erforderlich.\n\n[Stempel unleserlich]",
+  "expected": {
+    "category": "other",
+    "urgency_tier": "routine",
+    "issuing_body": "Stadtverwaltung (unleserlich)",
+    "reference_number": null,
+    "deadline": null,
+    "deadline_snippet": null,
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "bank_fee_change_en",
+  "original_language": "en",
+  "letter_text": "Example Bank plc\n\nDear Customer,\n\nWe are writing to let you know about changes to our fee schedule that take effect on 1 October 2026. The monthly maintenance fee for the Everyday Current Account will change from 3.00 GBP to 3.50 GBP.\n\nYou do not need to do anything. If you are happy with the changes, they will apply automatically. If you would like to discuss your options, you can contact us or switch accounts at any time free of charge.\n\nExample Bank plc",
+  "expected": {
+    "category": "bank",
+    "urgency_tier": "routine",
+    "issuing_body": "Example Bank plc",
+    "reference_number": null,
+    "deadline": null,
+    "deadline_snippet": null,
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

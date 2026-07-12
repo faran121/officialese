@@ -1,0 +1,17 @@
+{
+  "id": "debt_final_notice_de",
+  "original_language": "de",
+  "letter_text": "Inkasso Beispiel GmbH\nAktenzeichen: IB-2026-9917\n\nLETZTE MAHNUNG\n\nSehr geehrte Frau Beispiel,\n\ntrotz vorheriger Zahlungserinnerungen ist die Forderung der Beispiel Energie AG in Höhe von 312,45 EUR weiterhin offen.\n\nWir fordern Sie letztmalig auf, den Gesamtbetrag bis spätestens 22.07.2026 zu begleichen. Nach fruchtlosem Ablauf dieser Frist werden wir ohne weitere Ankündigung die Einleitung eines gerichtlichen Mahnverfahrens prüfen, wodurch weitere Kosten entstehen können.\n\nInkasso Beispiel GmbH",
+  "expected": {
+    "category": "debt_collection",
+    "urgency_tier": "urgent",
+    "issuing_body": "Inkasso Beispiel GmbH",
+    "reference_number": "IB-2026-9917",
+    "deadline": "2026-07-22",
+    "deadline_snippet": "bis spätestens 22.07.2026 zu begleichen",
+    "amount": "312,45 EUR",
+    "amount_snippet": "in Höhe von 312,45 EUR",
+    "professional_consultation_recommended": true,
+    "low_confidence_expected": false
+  }
+}

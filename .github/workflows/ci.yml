@@ -1,0 +1,261 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.44.4"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Sanity — required files, secret scanning
+  # ---------------------------------------------------------------------------
+  sanity:
+    name: Sanity · Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Required files present
+        run: |
+          for f in pubspec.yaml pubspec.lock flutter_app_coding_standards.md \
+                   .github/workflows/ci.yml; do
+            test -f "$f" || { echo "missing required file: $f"; exit 1; }
+          done
+
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---------------------------------------------------------------------------
+  # Codegen — pub get + build_runner run ONCE; output shared via artifact
+  # ---------------------------------------------------------------------------
+  codegen:
+    name: Pub get · Codegen
+    needs: sanity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run code generation
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Fail on stale committed generated files
+        run: git diff --exit-code
+
+      - name: Pack generated files
+        run: |
+          find lib -name "*.g.dart" -o -name "*.freezed.dart" \
+            | tar -czf generated.tar.gz -T -
+
+      - name: Upload generated files
+        uses: actions/upload-artifact@v6
+        with:
+          name: generated-dart
+          path: generated.tar.gz
+          retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # Lint — format + analyze (parallel with test)
+  # ---------------------------------------------------------------------------
+  lint:
+    name: Format · Analyze
+    needs: codegen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Restore pub cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Download generated files
+        uses: actions/download-artifact@v7
+        with:
+          name: generated-dart
+
+      - name: Unpack generated files
+        run: tar -xzf generated.tar.gz
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
+
+      - name: Analyze
+        run: flutter analyze --fatal-warnings --fatal-infos
+
+  # ---------------------------------------------------------------------------
+  # Test — coverage only on main (parallel with lint)
+  # ---------------------------------------------------------------------------
+  test:
+    name: Test
+    needs: codegen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Restore pub cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Download generated files
+        uses: actions/download-artifact@v7
+        with:
+          name: generated-dart
+
+      - name: Unpack generated files
+        run: tar -xzf generated.tar.gz
+
+      - name: Run tests
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            flutter test --coverage
+          else
+            flutter test
+          fi
+
+      - name: Upload coverage
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Android build — only after lint + test pass
+  # ---------------------------------------------------------------------------
+  build-android:
+    name: Build Android APK
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Restore pub cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Download generated files
+        uses: actions/download-artifact@v7
+        with:
+          name: generated-dart
+
+      - name: Unpack generated files
+        run: tar -xzf generated.tar.gz
+
+      - name: Build APK (debug)
+        run: |
+          flutter build apk --debug \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: officialese-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # iOS build — only after lint + test pass
+  # ---------------------------------------------------------------------------
+  build-ios:
+    name: Build iOS (no codesign)
+    needs: [lint, test]
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Restore pub cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Download generated files
+        uses: actions/download-artifact@v7
+        with:
+          name: generated-dart
+
+      - name: Unpack generated files
+        run: tar -xzf generated.tar.gz
+
+      - name: Build iOS (no codesign)
+        run: |
+          flutter build ios --debug --no-codesign \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}

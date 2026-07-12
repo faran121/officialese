@@ -1,0 +1,17 @@
+{
+  "id": "pension_statement_ur",
+  "original_language": "ur",
+  "letter_text": "ادارہ برائے پنشن و بہبود\nحوالہ نمبر: PN-2026-5521\n\nمحترم رکن،\n\nآپ کے پنشن اکاؤنٹ کا سالانہ گوشوارہ منسلک ہے۔ مالی سال 2025ء کے دوران آپ کے اکاؤنٹ میں کل 96,000 روپے جمع ہوئے۔\n\nیہ خط صرف آپ کی اطلاع کے لیے ہے۔ آپ کو کوئی کارروائی کرنے کی ضرورت نہیں۔ اپنے ریکارڈ کے لیے یہ گوشوارہ محفوظ رکھیں۔\n\nادارہ برائے پنشن و بہبود",
+  "expected": {
+    "category": "other",
+    "urgency_tier": "routine",
+    "issuing_body": "ادارہ برائے پنشن و بہبود",
+    "reference_number": "PN-2026-5521",
+    "deadline": null,
+    "deadline_snippet": null,
+    "amount": "96,000 روپے",
+    "amount_snippet": "کل 96,000 روپے جمع ہوئے",
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

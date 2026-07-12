@@ -1,0 +1,17 @@
+{
+  "id": "insurance_claim_info_request_en",
+  "original_language": "en",
+  "letter_text": "Example Insurance Group — Claims Department\nClaim Reference: CLM-2026-30988\n\nDear Claimant,\n\nTo continue processing your claim for water damage reported on 25 June 2026, we require:\n\n1. Two independent repair estimates.\n2. Photographs of the affected rooms.\n\nPlease provide these within 30 days of the date of this letter, that is by 12 August 2026. If we do not receive them, we may be unable to progress your claim and it may be closed.\n\nClaims Department",
+  "expected": {
+    "category": "insurance",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Example Insurance Group",
+    "reference_number": "CLM-2026-30988",
+    "deadline": "2026-08-12",
+    "deadline_snippet": "within 30 days of the date of this letter, that is by 12 August 2026",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

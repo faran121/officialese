@@ -1,0 +1,18 @@
+/// App-wide constants. No magic numbers or strings at call sites.
+abstract final class AppConstants {
+  static const appName = 'Officialese';
+
+  /// Free-tier monthly scan allowance. Generous enough to convert someone in
+  /// a real moment of need; enforced atomically server-side in consume_scan.
+  static const freeMonthlyScanLimit = 5;
+
+  static const requestTimeout = Duration(seconds: 30);
+
+  /// Explanation languages available on the free tier. Pro unlocks the rest.
+  static const freeExplanationLanguages = ['en', 'de', 'ur', 'es', 'fr'];
+
+  static const defaultExplanationLanguage = 'en';
+
+  /// Text scale applied when the large-text accessibility option is on.
+  static const largeTextScale = 1.3;
+}

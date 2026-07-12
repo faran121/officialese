@@ -1,0 +1,17 @@
+{
+  "id": "housing_benefit_review_en",
+  "original_language": "en",
+  "letter_text": "Housing Support Agency\nReference: HB-2026-7155\n\nDear Claimant,\n\nWe regularly review housing support claims to make sure payments are correct. As part of this review, we need up-to-date evidence of your household income.\n\nPlease send us copies of your last two payslips (or your most recent self-employment accounts) by 14 August 2026.\n\nIf we do not hear from you by this date, your payments may be paused until the review can be completed. Payments missed during a pause can be restored once evidence is received.\n\nHousing Support Agency",
+  "expected": {
+    "category": "other",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Housing Support Agency",
+    "reference_number": "HB-2026-7155",
+    "deadline": "2026-08-14",
+    "deadline_snippet": "by 14 August 2026",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

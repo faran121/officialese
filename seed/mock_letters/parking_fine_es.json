@@ -1,0 +1,17 @@
+{
+  "id": "parking_fine_es",
+  "original_language": "es",
+  "letter_text": "Ayuntamiento de Villaejemplo — Departamento de Multas\nExpediente: 2026/M-40518\n\nEstimado/a titular del vehículo,\n\nEl día 30 de junio de 2026 el vehículo con matrícula 1234-XYZ fue denunciado por estacionar en zona reservada sin autorización en la Calle Mayor.\n\nImporte de la sanción: 200,00 EUR.\nSi abona la multa en un plazo de 20 días naturales desde esta notificación, se aplicará una reducción del 50%, quedando el importe en 100,00 EUR.\n\nEl plazo de pago ordinario finaliza el 30 de agosto de 2026.\n\nAyuntamiento de Villaejemplo",
+  "expected": {
+    "category": "fine",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Ayuntamiento de Villaejemplo",
+    "reference_number": "2026/M-40518",
+    "deadline": "2026-08-30",
+    "deadline_snippet": "El plazo de pago ordinario finaliza el 30 de agosto de 2026",
+    "amount": "200,00 EUR",
+    "amount_snippet": "Importe de la sanción: 200,00 EUR",
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}
