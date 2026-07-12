@@ -8,9 +8,12 @@ import '../features/letters/data/datasources/seed_letter_catalog.dart';
 import '../features/letters/data/repositories/letter_repository_impl.dart';
 import '../features/letters/domain/repositories/letter_repository.dart';
 import '../features/letters/domain/usecases/analyze_letter.dart';
+import '../features/reminders/data/repositories/reminder_repository_impl.dart';
+import '../features/reminders/domain/repositories/reminder_repository.dart';
 import '../features/settings/data/repositories/settings_repository_impl.dart';
 import '../features/settings/domain/entities/app_settings.dart';
 import '../features/settings/domain/repositories/settings_repository.dart';
+import '../services/notifications/notification_service.dart';
 
 /// Base providers, wired mock-first: every provider backed by a real external
 /// dependency defaults to a mock/fake implementation, and main.dart overrides
@@ -58,4 +61,16 @@ final analyzeLetterProvider = Provider<AnalyzeLetter>(
 /// Catalog of the bundled sample letters offered while running mock-first.
 final seedLetterCatalogProvider = FutureProvider<List<SeedLetterInfo>>(
   (ref) => SeedLetterCatalog().load(),
+);
+
+/// Local notifications, mock-first: main.dart overrides to the
+/// flutter_local_notifications implementation on a real device.
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => MockNotificationService(),
+);
+
+/// Reminder persistence, mock-first: main.dart overrides to the
+/// SharedPreferences-backed implementation.
+final reminderRepositoryProvider = Provider<ReminderRepository>(
+  (ref) => InMemoryReminderRepository(),
 );

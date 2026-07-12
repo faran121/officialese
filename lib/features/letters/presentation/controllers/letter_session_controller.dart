@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers.dart';
+import '../../../reminders/presentation/controllers/reminders_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../domain/entities/analyzed_letter.dart';
 import '../../domain/entities/letter_upload.dart';
@@ -74,6 +77,14 @@ class LetterSessionController extends Notifier<LetterSessionState> {
         state = LetterSessionState(
           current: AsyncValue.data(letter),
           recent: recent,
+        );
+        // A confident future deadline gets a reminder automatically; the
+        // controller applies its own eligibility rules. Fire-and-forget:
+        // a scheduling hiccup must never block showing the verdict.
+        unawaited(
+          ref
+              .read(remindersControllerProvider.notifier)
+              .scheduleForLetter(letter),
         );
       },
     );

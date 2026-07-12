@@ -5,6 +5,7 @@ import '../features/letters/presentation/screens/home_screen.dart';
 import '../features/letters/presentation/screens/sample_letter_picker_screen.dart';
 import '../features/letters/presentation/screens/verdict_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../features/reminders/presentation/screens/reminders_screen.dart';
 import '../features/settings/presentation/controllers/settings_controller.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 
@@ -14,6 +15,7 @@ abstract final class AppRoutes {
   static const samples = '/samples';
   static const verdict = '/verdict';
   static const settings = '/settings';
+  static const reminders = '/reminders';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -52,6 +54,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.reminders,
+        builder: (context, state) => const RemindersScreen(),
       ),
     ],
   );

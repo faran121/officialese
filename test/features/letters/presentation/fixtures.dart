@@ -10,6 +10,8 @@ import 'package:officialese/features/letters/domain/entities/letter_upload.dart'
 import 'package:officialese/features/letters/domain/entities/urgency_tier.dart';
 import 'package:officialese/features/letters/domain/repositories/letter_repository.dart';
 
+const uploadFixture = LetterUpload(id: 'seed', source: LetterSource.fileUpload);
+
 LetterAnalysis analysisFixture({
   UrgencyTier tier = UrgencyTier.actionNeeded,
   LetterCategory category = LetterCategory.tax,

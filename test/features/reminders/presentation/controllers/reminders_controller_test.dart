@@ -1,0 +1,151 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:officialese/app/providers.dart';
+import 'package:officialese/features/letters/presentation/controllers/letter_session_controller.dart';
+import 'package:officialese/features/reminders/domain/entities/reminder.dart';
+import 'package:officialese/features/reminders/presentation/controllers/reminders_controller.dart';
+import 'package:officialese/services/notifications/notification_service.dart';
+
+import '../../../letters/presentation/fixtures.dart';
+
+void main() {
+  (ProviderContainer, MockNotificationService) makeContainer() {
+    final notifications = MockNotificationService();
+    final container = ProviderContainer(
+      overrides: [notificationServiceProvider.overrideWithValue(notifications)],
+    );
+    addTearDown(container.dispose);
+    return (container, notifications);
+  }
+
+  group('RemindersController', () {
+    test('schedules a reminder for a confident future deadline', () async {
+      final (container, notifications) = makeContainer();
+      await container.read(remindersControllerProvider.future);
+
+      final letter = analyzedLetterFixture(
+        analysisFixture(
+          fields: [
+            deadlineFixture(date: DateTime.now().add(const Duration(days: 14))),
+          ],
+        ),
+      );
+      await container
+          .read(remindersControllerProvider.notifier)
+          .scheduleForLetter(letter);
+
+      final reminders = container.read(remindersControllerProvider).value!;
+      expect(reminders, hasLength(1));
+      expect(reminders.single.status, ReminderStatus.scheduled);
+      expect(notifications.scheduled, hasLength(1));
+      expect(notifications.scheduled.single.title, 'Deadline coming up');
+      // Persisted, not just in state.
+      expect(
+        await container.read(reminderRepositoryProvider).loadAll(),
+        hasLength(1),
+      );
+    });
+
+    test('never schedules for a low-confidence deadline', () async {
+      final (container, notifications) = makeContainer();
+      await container.read(remindersControllerProvider.future);
+
+      final letter = analyzedLetterFixture(
+        analysisFixture(fields: [deadlineFixture(confidence: 0.35)]),
+      );
+      await container
+          .read(remindersControllerProvider.notifier)
+          .scheduleForLetter(letter);
+
+      expect(container.read(remindersControllerProvider).value, isEmpty);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('never schedules for a passed deadline or no deadline', () async {
+      final (container, notifications) = makeContainer();
+      await container.read(remindersControllerProvider.future);
+      final controller = container.read(remindersControllerProvider.notifier);
+
+      await controller.scheduleForLetter(
+        analyzedLetterFixture(analysisFixture()),
+      );
+      await controller.scheduleForLetter(
+        analyzedLetterFixture(
+          analysisFixture(
+            fields: [
+              deadlineFixture(
+                date: DateTime.now().subtract(const Duration(days: 3)),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(container.read(remindersControllerProvider).value, isEmpty);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('re-analyzing the same letter replaces its reminder', () async {
+      final (container, _) = makeContainer();
+      await container.read(remindersControllerProvider.future);
+      final controller = container.read(remindersControllerProvider.notifier);
+      final letter = analyzedLetterFixture(
+        analysisFixture(fields: [deadlineFixture()]),
+      );
+
+      await controller.scheduleForLetter(letter);
+      await controller.scheduleForLetter(letter);
+
+      expect(container.read(remindersControllerProvider).value, hasLength(1));
+    });
+
+    test(
+      'cancel marks the reminder cancelled and cancels the notification',
+      () async {
+        final (container, notifications) = makeContainer();
+        await container.read(remindersControllerProvider.future);
+        final controller = container.read(remindersControllerProvider.notifier);
+        final letter = analyzedLetterFixture(
+          analysisFixture(fields: [deadlineFixture()]),
+        );
+        await controller.scheduleForLetter(letter);
+        final reminder = container
+            .read(remindersControllerProvider)
+            .value!
+            .single;
+
+        await controller.cancel(reminder.id);
+
+        final updated = container.read(remindersControllerProvider).value!;
+        expect(updated.single.status, ReminderStatus.cancelled);
+        expect(updated.single.isUpcoming, isFalse);
+        expect(notifications.cancelledIds, [reminder.id.hashCode]);
+      },
+    );
+  });
+
+  test('a successful analysis auto-schedules its deadline reminder', () async {
+    final notifications = MockNotificationService();
+    final container = ProviderContainer(
+      overrides: [
+        notificationServiceProvider.overrideWithValue(notifications),
+        letterRepositoryProvider.overrideWithValue(
+          FakeLetterRepository.returning(
+            analysisFixture(fields: [deadlineFixture()]),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(remindersControllerProvider.future);
+
+    await container
+        .read(letterSessionControllerProvider.notifier)
+        .analyze(uploadFixture);
+    // scheduleForLetter is fire-and-forget from the session controller.
+    await container.read(remindersControllerProvider.future);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(notifications.scheduled, hasLength(1));
+  });
+}
