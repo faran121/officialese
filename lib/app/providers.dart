@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/network/dio_client.dart';
 import '../core/network/network_info.dart';
+import '../features/letters/data/datasources/mock_letter_engine.dart';
+import '../features/letters/data/repositories/letter_repository_impl.dart';
+import '../features/letters/domain/repositories/letter_repository.dart';
+import '../features/letters/domain/usecases/analyze_letter.dart';
 import '../features/settings/data/repositories/settings_repository_impl.dart';
 import '../features/settings/domain/repositories/settings_repository.dart';
 
@@ -28,4 +32,16 @@ final accessTokenProvider = Provider<AccessTokenProvider>(
 
 final dioProvider = Provider<Dio>(
   (ref) => buildDioClient(accessTokenProvider: ref.watch(accessTokenProvider)),
+);
+
+/// Understanding engine, mock-first: defaults to the seed-set-driven mock
+/// engine; main.dart overrides the data source to the real Edge Function
+/// transport once a backend is configured. The repository (parse + validate)
+/// is the same in both cases.
+final letterRepositoryProvider = Provider<LetterRepository>(
+  (ref) => LetterRepositoryImpl(MockLetterEngine()),
+);
+
+final analyzeLetterProvider = Provider<AnalyzeLetter>(
+  (ref) => AnalyzeLetter(ref.watch(letterRepositoryProvider)),
 );
