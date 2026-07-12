@@ -5,6 +5,7 @@ import 'package:officialese/features/cases/presentation/controllers/case_control
 import 'package:officialese/features/letters/domain/entities/analyzed_letter.dart';
 import 'package:officialese/features/letters/presentation/controllers/letter_session_controller.dart';
 import 'package:officialese/features/letters/domain/entities/letter_upload.dart';
+import 'package:officialese/services/analytics/analytics_service.dart';
 
 import '../../../letters/presentation/fixtures.dart';
 
@@ -100,6 +101,26 @@ void main() {
       expect(
         container.read(caseControllerProvider).caseMembersOf('lonely'),
         isEmpty,
+      );
+    });
+
+    test('logs a case_link_confirmed analytics event', () async {
+      final analytics = MockAnalyticsService();
+      final container = ProviderContainer(
+        overrides: [analyticsServiceProvider.overrideWithValue(analytics)],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(caseControllerProvider.notifier);
+
+      controller.suggestForLetter(
+        newLetter: _letter('b'),
+        existingLetters: [_letter('a')],
+      );
+      await controller.confirm(controller.suggestionsFor('b').single);
+
+      expect(
+        analytics.logged.map((e) => e.$1),
+        contains('case_link_confirmed'),
       );
     });
   });

@@ -57,6 +57,12 @@ class CaseController extends Notifier<CaseState> {
       links: [...state.links.where((l) => !l.sameEndpointsAs(link)), link],
       suggestions: _without(suggestion),
     );
+    await ref
+        .read(analyticsServiceProvider)
+        .logEvent(
+          'case_link_confirmed',
+          parameters: {'relationship': link.relationship.wireName},
+        );
   }
 
   void dismiss(CaseLinkSuggestion suggestion) {

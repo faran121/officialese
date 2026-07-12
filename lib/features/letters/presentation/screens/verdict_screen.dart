@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/providers.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -207,17 +208,39 @@ class _LanguageSwitcher extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isPro = ref.watch(isProProvider).value ?? false;
+
     return PopupMenuButton<String>(
       tooltip: 'Explain in another language',
-      onSelected: (language) => ref
-          .read(letterSessionControllerProvider.notifier)
-          .reExplain(language),
+      onSelected: (language) {
+        final isProOnly = AppConstants.proExplanationLanguages.contains(
+          language,
+        );
+        if (isProOnly && !isPro) {
+          context.push(AppRoutes.paywall);
+          return;
+        }
+        ref.read(letterSessionControllerProvider.notifier).reExplain(language);
+      },
       itemBuilder: (context) => [
-        for (final code in AppConstants.freeExplanationLanguages)
+        for (final code in AppConstants.allExplanationLanguages)
           PopupMenuItem(
             value: code,
             enabled: code != current,
-            child: Text(AppConstants.explanationLanguageNames[code] ?? code),
+            child: Row(
+              children: [
+                Text(AppConstants.explanationLanguageNames[code] ?? code),
+                if (AppConstants.proExplanationLanguages.contains(code) &&
+                    !isPro) ...[
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.lock_outline,
+                    size: 14,
+                    color: Theme.of(context).colorScheme.mutedSurface(180),
+                  ),
+                ],
+              ],
+            ),
           ),
       ],
       child: Row(

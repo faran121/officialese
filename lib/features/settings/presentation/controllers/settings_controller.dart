@@ -29,6 +29,9 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setDarkMode(bool? enabled) =>
       _update(state.copyWith(darkMode: () => enabled));
 
+  Future<void> setRemindersEnabled(bool enabled) =>
+      _update(state.copyWith(remindersEnabled: enabled));
+
   /// Marks onboarding done, persisting the language chosen on its first
   /// screen in the same write.
   Future<void> completeOnboarding({required String explanationLanguage}) =>

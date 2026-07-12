@@ -28,6 +28,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
   static const _keyHighContrast = 'settings.high_contrast';
   static const _keyDarkMode = 'settings.dark_mode';
   static const _keyOnboardingCompleted = 'settings.onboarding_completed';
+  static const _keyRemindersEnabled = 'settings.reminders_enabled';
 
   @override
   Future<AppSettings> load() async {
@@ -37,6 +38,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       highContrast: _prefs.getBool(_keyHighContrast) ?? false,
       darkMode: _prefs.getBool(_keyDarkMode),
       onboardingCompleted: _prefs.getBool(_keyOnboardingCompleted) ?? false,
+      remindersEnabled: _prefs.getBool(_keyRemindersEnabled) ?? true,
     );
   }
 
@@ -46,6 +48,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
     await _prefs.setBool(_keyLargeText, settings.largeText);
     await _prefs.setBool(_keyHighContrast, settings.highContrast);
     await _prefs.setBool(_keyOnboardingCompleted, settings.onboardingCompleted);
+    await _prefs.setBool(_keyRemindersEnabled, settings.remindersEnabled);
     final darkMode = settings.darkMode;
     if (darkMode == null) {
       await _prefs.remove(_keyDarkMode);

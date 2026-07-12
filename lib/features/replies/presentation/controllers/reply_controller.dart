@@ -29,6 +29,11 @@ class ReplyController extends Notifier<AsyncValue<DraftedReply>?> {
       (failure) => AsyncValue.error(failure, StackTrace.current),
       AsyncValue.data,
     );
+    if (result.isRight()) {
+      await ref
+          .read(analyticsServiceProvider)
+          .logEvent('reply_drafted', parameters: {'intent': intent.wireName});
+    }
   }
 
   /// Records that the user sent the reply themselves (drives the "you send

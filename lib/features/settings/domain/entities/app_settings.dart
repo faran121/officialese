@@ -10,6 +10,7 @@ class AppSettings {
     this.highContrast = false,
     this.darkMode,
     this.onboardingCompleted = false,
+    this.remindersEnabled = true,
   });
 
   final String explanationLanguage;
@@ -21,12 +22,17 @@ class AppSettings {
 
   final bool onboardingCompleted;
 
+  /// Notification preference: when false, no deadline reminder is ever
+  /// scheduled for a newly analyzed letter, regardless of confidence.
+  final bool remindersEnabled;
+
   AppSettings copyWith({
     String? explanationLanguage,
     bool? largeText,
     bool? highContrast,
     bool? Function()? darkMode,
     bool? onboardingCompleted,
+    bool? remindersEnabled,
   }) {
     return AppSettings(
       explanationLanguage: explanationLanguage ?? this.explanationLanguage,
@@ -34,6 +40,7 @@ class AppSettings {
       highContrast: highContrast ?? this.highContrast,
       darkMode: darkMode != null ? darkMode() : this.darkMode,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      remindersEnabled: remindersEnabled ?? this.remindersEnabled,
     );
   }
 
@@ -44,7 +51,8 @@ class AppSettings {
       other.largeText == largeText &&
       other.highContrast == highContrast &&
       other.darkMode == darkMode &&
-      other.onboardingCompleted == onboardingCompleted;
+      other.onboardingCompleted == onboardingCompleted &&
+      other.remindersEnabled == remindersEnabled;
 
   @override
   int get hashCode => Object.hash(
@@ -53,5 +61,6 @@ class AppSettings {
     highContrast,
     darkMode,
     onboardingCompleted,
+    remindersEnabled,
   );
 }

@@ -5,6 +5,7 @@ import 'package:officialese/core/errors/failure.dart';
 import 'package:officialese/features/letters/domain/entities/letter_upload.dart';
 import 'package:officialese/features/letters/presentation/controllers/letter_session_controller.dart';
 import 'package:officialese/features/settings/presentation/controllers/settings_controller.dart';
+import 'package:officialese/services/analytics/analytics_service.dart';
 
 import '../fixtures.dart';
 
@@ -41,6 +42,25 @@ void main() {
         'Finanzamt Musterstadt',
       );
       expect(state.recent, hasLength(1));
+    });
+
+    test('logs a letter_scanned analytics event on success', () async {
+      final analytics = MockAnalyticsService();
+      final container = ProviderContainer(
+        overrides: [
+          letterRepositoryProvider.overrideWithValue(
+            FakeLetterRepository.returning(analysisFixture()),
+          ),
+          analyticsServiceProvider.overrideWithValue(analytics),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container
+          .read(letterSessionControllerProvider.notifier)
+          .analyze(_upload);
+
+      expect(analytics.logged.map((e) => e.$1), contains('letter_scanned'));
     });
 
     test(

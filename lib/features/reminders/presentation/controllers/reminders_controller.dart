@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers.dart';
 import '../../../letters/domain/entities/analyzed_letter.dart';
+import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../domain/entities/reminder.dart';
 import '../../domain/usecases/compute_reminder_fire_time.dart';
 
@@ -25,6 +26,11 @@ class RemindersController extends AsyncNotifier<List<Reminder>> {
   /// confidence means the date itself is unverified: reminding about an
   /// unverified date would present a guess as fact.
   Future<void> scheduleForLetter(AnalyzedLetter letter) async {
+    final remindersEnabled = ref.read(
+      settingsControllerProvider.select((s) => s.remindersEnabled),
+    );
+    if (!remindersEnabled) return;
+
     final deadline = letter.analysis.deadline;
     final date = deadline?.dateValue;
     if (deadline == null || deadline.isLowConfidence || date == null) return;
@@ -61,6 +67,12 @@ class RemindersController extends AsyncNotifier<List<Reminder>> {
       reminder,
       ...existing.where((r) => r.id != reminder.id),
     ]);
+    await ref
+        .read(analyticsServiceProvider)
+        .logEvent(
+          'reminder_scheduled',
+          parameters: {'category': reminder.categoryWireName},
+        );
   }
 
   Future<void> cancel(String reminderId) async {

@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/network/dio_client.dart';
 import '../core/network/network_info.dart';
+import '../features/billing/data/repositories/scan_usage_repository_impl.dart';
+import '../features/billing/domain/entities/paywall_package.dart';
+import '../features/billing/domain/repositories/scan_usage_repository.dart';
 import '../features/cases/data/repositories/case_link_repository_impl.dart';
 import '../features/cases/domain/repositories/case_link_repository.dart';
 import '../features/cases/domain/usecases/suggest_case_links.dart';
@@ -20,7 +23,11 @@ import '../features/replies/domain/usecases/draft_reply.dart';
 import '../features/settings/data/repositories/settings_repository_impl.dart';
 import '../features/settings/domain/entities/app_settings.dart';
 import '../features/settings/domain/repositories/settings_repository.dart';
+import '../services/analytics/analytics_service.dart';
+import '../services/billing/billing_service.dart';
+import '../services/crash/crash_reporting_service.dart';
 import '../services/notifications/notification_service.dart';
+import '../services/remote_config/remote_config_service.dart';
 
 /// Base providers, wired mock-first: every provider backed by a real external
 /// dependency defaults to a mock/fake implementation, and main.dart overrides
@@ -103,4 +110,46 @@ final suggestCaseLinksProvider = Provider<SuggestCaseLinks>(
 /// SharedPreferences-backed implementation.
 final caseLinkRepositoryProvider = Provider<CaseLinkRepository>(
   (ref) => InMemoryCaseLinkRepository(),
+);
+
+/// Billing/entitlements, mock-first: main.dart overrides to
+/// [RevenueCatBillingService] once a real API key is configured.
+final billingServiceProvider = Provider<BillingService>(
+  (ref) => MockBillingService(),
+);
+
+/// Whether the user currently holds the Pro entitlement. Defaults to `false`
+/// while the stream is still loading — a paid feature is never granted
+/// speculatively.
+final isProProvider = StreamProvider<bool>(
+  (ref) => ref.watch(billingServiceProvider).entitlementChanges(),
+);
+
+/// Scan usage persistence, mock-first: main.dart overrides to the
+/// SharedPreferences-backed implementation.
+final scanUsageRepositoryProvider = Provider<ScanUsageRepository>(
+  (ref) => InMemoryScanUsageRepository(),
+);
+
+/// Purchasable packages for the paywall.
+final paywallPackagesProvider = FutureProvider<List<PaywallPackage>>(
+  (ref) => ref.watch(billingServiceProvider).fetchPackages(),
+);
+
+/// Analytics, mock-first: main.dart overrides to [FirebaseAnalyticsService]
+/// once Firebase is configured.
+final analyticsServiceProvider = Provider<AnalyticsService>(
+  (ref) => MockAnalyticsService(),
+);
+
+/// Crash reporting, mock-first: main.dart overrides to
+/// [FirebaseCrashReportingService] once Firebase is configured.
+final crashReportingServiceProvider = Provider<CrashReportingService>(
+  (ref) => MockCrashReportingService(),
+);
+
+/// Remote config, mock-first: main.dart overrides to
+/// [FirebaseRemoteConfigService] once Firebase is configured.
+final remoteConfigServiceProvider = Provider<RemoteConfigService>(
+  (ref) => MockRemoteConfigService(),
 );

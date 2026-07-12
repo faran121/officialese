@@ -4,6 +4,8 @@ import 'package:officialese/app/providers.dart';
 import 'package:officialese/features/letters/presentation/controllers/letter_session_controller.dart';
 import 'package:officialese/features/reminders/domain/entities/reminder.dart';
 import 'package:officialese/features/reminders/presentation/controllers/reminders_controller.dart';
+import 'package:officialese/features/settings/domain/entities/app_settings.dart';
+import 'package:officialese/services/analytics/analytics_service.dart';
 import 'package:officialese/services/notifications/notification_service.dart';
 
 import '../../../letters/presentation/fixtures.dart';
@@ -44,6 +46,46 @@ void main() {
         await container.read(reminderRepositoryProvider).loadAll(),
         hasLength(1),
       );
+    });
+
+    test('never schedules when the user has disabled reminders', () async {
+      final notifications = MockNotificationService();
+      final container = ProviderContainer(
+        overrides: [
+          notificationServiceProvider.overrideWithValue(notifications),
+          initialSettingsProvider.overrideWithValue(
+            const AppSettings(remindersEnabled: false),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(remindersControllerProvider.future);
+
+      await container
+          .read(remindersControllerProvider.notifier)
+          .scheduleForLetter(
+            analyzedLetterFixture(analysisFixture(fields: [deadlineFixture()])),
+          );
+
+      expect(container.read(remindersControllerProvider).value, isEmpty);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('logs a reminder_scheduled analytics event', () async {
+      final analytics = MockAnalyticsService();
+      final container = ProviderContainer(
+        overrides: [analyticsServiceProvider.overrideWithValue(analytics)],
+      );
+      addTearDown(container.dispose);
+      await container.read(remindersControllerProvider.future);
+
+      await container
+          .read(remindersControllerProvider.notifier)
+          .scheduleForLetter(
+            analyzedLetterFixture(analysisFixture(fields: [deadlineFixture()])),
+          );
+
+      expect(analytics.logged.map((e) => e.$1), contains('reminder_scheduled'));
     });
 
     test('never schedules for a low-confidence deadline', () async {

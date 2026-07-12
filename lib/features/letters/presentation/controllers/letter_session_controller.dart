@@ -80,6 +80,17 @@ class LetterSessionController extends Notifier<LetterSessionState> {
           current: AsyncValue.data(letter),
           recent: recent,
         );
+        unawaited(
+          ref
+              .read(analyticsServiceProvider)
+              .logEvent(
+                'letter_scanned',
+                parameters: {
+                  'category': analysis.category.wireName,
+                  'urgency_tier': analysis.urgencyTier.wireName,
+                },
+              ),
+        );
         // A confident future deadline gets a reminder automatically; the
         // controller applies its own eligibility rules. Fire-and-forget:
         // a scheduling hiccup must never block showing the verdict.

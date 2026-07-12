@@ -11,6 +11,18 @@ abstract final class AppConstants {
   /// Explanation languages available on the free tier. Pro unlocks the rest.
   static const freeExplanationLanguages = ['en', 'de', 'ur', 'es', 'fr'];
 
+  /// Additional explanation languages unlocked by Pro. Kept separate from
+  /// [freeExplanationLanguages] so a language picker can show these with a
+  /// lock icon rather than hiding them entirely — the user should see what
+  /// upgrading unlocks, not just a shorter list.
+  static const proExplanationLanguages = ['pt', 'it', 'ar', 'zh'];
+
+  /// Every explanation language the app supports, free tier first.
+  static const allExplanationLanguages = [
+    ...freeExplanationLanguages,
+    ...proExplanationLanguages,
+  ];
+
   /// Native display name per supported explanation-language code, shown on
   /// the language-first onboarding screen and the settings picker.
   static const explanationLanguageNames = {
@@ -19,6 +31,10 @@ abstract final class AppConstants {
     'ur': 'اردو',
     'es': 'Español',
     'fr': 'Français',
+    'pt': 'Português',
+    'it': 'Italiano',
+    'ar': 'العربية',
+    'zh': '中文',
   };
 
   static const defaultExplanationLanguage = 'en';
