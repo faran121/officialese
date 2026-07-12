@@ -20,9 +20,10 @@ LetterAnalysis analysisFixture({
   bool consultationRecommended = false,
   String verdict = 'One document is needed before the deadline.',
   String explanationLanguage = 'en',
+  String originalLanguage = 'de',
 }) {
   return LetterAnalysis(
-    originalLanguage: 'de',
+    originalLanguage: originalLanguage,
     explanationLanguage: explanationLanguage,
     issuingBody: 'Finanzamt Musterstadt',
     referenceNumber: '123/456',

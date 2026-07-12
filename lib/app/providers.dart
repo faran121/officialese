@@ -10,6 +10,10 @@ import '../features/letters/domain/repositories/letter_repository.dart';
 import '../features/letters/domain/usecases/analyze_letter.dart';
 import '../features/reminders/data/repositories/reminder_repository_impl.dart';
 import '../features/reminders/domain/repositories/reminder_repository.dart';
+import '../features/replies/data/datasources/mock_reply_engine.dart';
+import '../features/replies/data/repositories/reply_repository_impl.dart';
+import '../features/replies/domain/repositories/reply_repository.dart';
+import '../features/replies/domain/usecases/draft_reply.dart';
 import '../features/settings/data/repositories/settings_repository_impl.dart';
 import '../features/settings/domain/entities/app_settings.dart';
 import '../features/settings/domain/repositories/settings_repository.dart';
@@ -73,4 +77,15 @@ final notificationServiceProvider = Provider<NotificationService>(
 /// SharedPreferences-backed implementation.
 final reminderRepositoryProvider = Provider<ReminderRepository>(
   (ref) => InMemoryReminderRepository(),
+);
+
+/// Reply drafting, mock-first: defaults to the original-language mock
+/// engine; main.dart overrides the data source to the real draft-reply
+/// Edge Function once a backend is configured.
+final replyRepositoryProvider = Provider<ReplyRepository>(
+  (ref) => const ReplyRepositoryImpl(MockReplyEngine()),
+);
+
+final draftReplyProvider = Provider<DraftReply>(
+  (ref) => DraftReply(ref.watch(replyRepositoryProvider)),
 );

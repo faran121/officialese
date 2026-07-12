@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/letters/domain/entities/analyzed_letter.dart';
 import '../features/letters/presentation/screens/home_screen.dart';
 import '../features/letters/presentation/screens/sample_letter_picker_screen.dart';
 import '../features/letters/presentation/screens/verdict_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/reminders/presentation/screens/reminders_screen.dart';
+import '../features/replies/presentation/screens/reply_review_screen.dart';
 import '../features/settings/presentation/controllers/settings_controller.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 
@@ -16,6 +18,7 @@ abstract final class AppRoutes {
   static const verdict = '/verdict';
   static const settings = '/settings';
   static const reminders = '/reminders';
+  static const reply = '/reply';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -58,6 +61,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.reminders,
         builder: (context, state) => const RemindersScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.reply,
+        builder: (context, state) =>
+            ReplyReviewScreen(letter: state.extra as AnalyzedLetter?),
       ),
     ],
   );

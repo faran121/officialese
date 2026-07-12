@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../replies/presentation/controllers/reply_controller.dart';
 import '../../domain/entities/analyzed_letter.dart';
 import '../controllers/letter_session_controller.dart';
 import '../widgets/action_checklist.dart';
@@ -181,10 +184,13 @@ class _VerdictBody extends ConsumerWidget {
         ActionChecklist(steps: analysis.actionChecklist),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
-          // Reply drafting arrives in Phase 4.
-          onPressed: null,
+          onPressed: () {
+            // Start each reply session fresh so a prior draft doesn't show.
+            ref.read(replyControllerProvider.notifier).clear();
+            context.push(AppRoutes.reply, extra: letter);
+          },
           icon: const Icon(Icons.edit_note),
-          label: const Text('See drafted reply (coming soon)'),
+          label: const Text('Draft a reply'),
         ),
         const DisclaimerFooter(),
       ],
