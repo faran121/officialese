@@ -1,0 +1,17 @@
+{
+  "id": "tax_reminder_de",
+  "original_language": "de",
+  "letter_text": "Finanzamt Musterstadt\nSteuernummer: 123/456/78901\n\nErinnerung\n\nSehr geehrte Frau Beispiel,\n\nwir kommen zurück auf unser Schreiben bezüglich der fehlenden Fortbildungskosten. Der angeforderte Beleg ist bei uns noch nicht eingegangen.\n\nWir bitten Sie letztmalig, den Nachweis bis zum 29.08.2026 nachzureichen. Andernfalls setzen wir die Steuer ohne diesen Abzug fest.\n\nMit freundlichen Grüßen\nIhr Finanzamt Musterstadt",
+  "expected": {
+    "category": "tax",
+    "urgency_tier": "action_needed",
+    "issuing_body": "Finanzamt Musterstadt",
+    "reference_number": "123/456/78901",
+    "deadline": "2026-08-29",
+    "deadline_snippet": "den Nachweis bis zum 29.08.2026 nachzureichen",
+    "amount": null,
+    "amount_snippet": null,
+    "professional_consultation_recommended": false,
+    "low_confidence_expected": false
+  }
+}

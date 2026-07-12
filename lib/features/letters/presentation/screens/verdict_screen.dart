@@ -6,6 +6,7 @@ import '../../../../app/router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../cases/presentation/widgets/case_suggestion_banner.dart';
 import '../../../replies/presentation/controllers/reply_controller.dart';
 import '../../domain/entities/analyzed_letter.dart';
 import '../controllers/letter_session_controller.dart';
@@ -170,6 +171,7 @@ class _VerdictBody extends ConsumerWidget {
           const SizedBox(height: 16),
           const _ConsultationBanner(),
         ],
+        CaseSuggestionBanner(letterId: letter.id),
         for (final field in analysis.extractedFields) ...[
           const SizedBox(height: 16),
           ExtractedFieldCard(field: field),

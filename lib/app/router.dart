@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/cases/presentation/screens/case_timeline_screen.dart';
 import '../features/letters/domain/entities/analyzed_letter.dart';
 import '../features/letters/presentation/screens/home_screen.dart';
 import '../features/letters/presentation/screens/sample_letter_picker_screen.dart';
@@ -19,6 +20,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const reminders = '/reminders';
   static const reply = '/reply';
+  static const caseTimeline = '/case';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -66,6 +68,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.reply,
         builder: (context, state) =>
             ReplyReviewScreen(letter: state.extra as AnalyzedLetter?),
+      ),
+      GoRoute(
+        path: AppRoutes.caseTimeline,
+        builder: (context, state) =>
+            CaseTimelineScreen(letterId: state.extra as String? ?? ''),
       ),
     ],
   );

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'app/providers.dart';
+import 'features/cases/data/repositories/case_link_repository_impl.dart';
 import 'features/reminders/data/repositories/reminder_repository_impl.dart';
 import 'features/settings/data/repositories/settings_repository_impl.dart';
 import 'services/notifications/local_notification_service.dart';
@@ -39,6 +40,9 @@ Future<void> main() async {
       SharedPreferencesReminderRepository(prefs),
     ),
     notificationServiceProvider.overrideWithValue(notificationService),
+    caseLinkRepositoryProvider.overrideWithValue(
+      SharedPreferencesCaseLinkRepository(prefs),
+    ),
   ];
 
   runApp(

@@ -21,12 +21,14 @@ LetterAnalysis analysisFixture({
   String verdict = 'One document is needed before the deadline.',
   String explanationLanguage = 'en',
   String originalLanguage = 'de',
+  String issuingBody = 'Finanzamt Musterstadt',
+  String? referenceNumber = '123/456',
 }) {
   return LetterAnalysis(
     originalLanguage: originalLanguage,
     explanationLanguage: explanationLanguage,
-    issuingBody: 'Finanzamt Musterstadt',
-    referenceNumber: '123/456',
+    issuingBody: issuingBody,
+    referenceNumber: referenceNumber,
     category: category,
     urgencyTier: tier,
     verdictSummary: verdict,

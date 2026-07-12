@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers.dart';
+import '../../../cases/presentation/controllers/case_controller.dart';
 import '../../../reminders/presentation/controllers/reminders_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../domain/entities/analyzed_letter.dart';
@@ -70,10 +71,11 @@ class LetterSessionController extends Notifier<LetterSessionState> {
           analysis: analysis,
           analyzedAt: DateTime.now(),
         );
-        final recent = [
-          letter,
-          ...state.recent.where((existing) => existing.id != letter.id),
-        ];
+        // The letters seen before this one, for case-link matching.
+        final priorLetters = state.recent
+            .where((existing) => existing.id != letter.id)
+            .toList();
+        final recent = [letter, ...priorLetters];
         state = LetterSessionState(
           current: AsyncValue.data(letter),
           recent: recent,
@@ -86,6 +88,11 @@ class LetterSessionController extends Notifier<LetterSessionState> {
               .read(remindersControllerProvider.notifier)
               .scheduleForLetter(letter),
         );
+        // Propose case links against the letters seen so far — only
+        // proposals; the user confirms them on the verdict screen.
+        ref
+            .read(caseControllerProvider.notifier)
+            .suggestForLetter(newLetter: letter, existingLetters: priorLetters);
       },
     );
   }

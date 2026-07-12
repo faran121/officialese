@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/network/dio_client.dart';
 import '../core/network/network_info.dart';
+import '../features/cases/data/repositories/case_link_repository_impl.dart';
+import '../features/cases/domain/repositories/case_link_repository.dart';
+import '../features/cases/domain/usecases/suggest_case_links.dart';
 import '../features/letters/data/datasources/mock_letter_engine.dart';
 import '../features/letters/data/datasources/seed_letter_catalog.dart';
 import '../features/letters/data/repositories/letter_repository_impl.dart';
@@ -88,4 +91,16 @@ final replyRepositoryProvider = Provider<ReplyRepository>(
 
 final draftReplyProvider = Provider<DraftReply>(
   (ref) => DraftReply(ref.watch(replyRepositoryProvider)),
+);
+
+/// Case-link matching. Pure Dart, so no mock/real split — the same logic
+/// runs client-side (mock-first) and is mirrored by the link-case function.
+final suggestCaseLinksProvider = Provider<SuggestCaseLinks>(
+  (ref) => const SuggestCaseLinks(),
+);
+
+/// Confirmed case-link persistence, mock-first: main.dart overrides to the
+/// SharedPreferences-backed implementation.
+final caseLinkRepositoryProvider = Provider<CaseLinkRepository>(
+  (ref) => InMemoryCaseLinkRepository(),
 );
